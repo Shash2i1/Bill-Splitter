@@ -21,51 +21,52 @@ function DishCard({ dish, memberList, dishList, setDishList, setMemberList }) {
 
   return (
     <>
-      <div className="group flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 hover:border-slate-300 hover:shadow-sm transition-all">
+      <div className="group flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 bg-white border border-slate-200 rounded-xl px-3 sm:px-4 py-3 hover:border-slate-300 hover:shadow-sm transition-all">
 
-        {/* Indicator */}
-        <div className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
+        {/* Row 1 (mobile): indicator + name + price. On desktop this is just the left chunk */}
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+          <div className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
 
-        {/* Dish info */}
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-slate-800 truncate">{dish.dishName}</p>
-          {dish.description && (
-            <p className="text-xs text-slate-400 truncate mt-0.5">{dish.description}</p>
-          )}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-slate-800 truncate">{dish.dishName}</p>
+            {dish.description && (
+              <p className="text-xs text-slate-400 truncate mt-0.5">{dish.description}</p>
+            )}
+          </div>
+
+          <span className="text-sm font-bold text-slate-800 whitespace-nowrap flex-shrink-0">
+            ₹{parseFloat(dish.price).toFixed(2)}
+          </span>
         </div>
 
-        {/* Price */}
-        <span className="text-sm font-bold text-slate-800 whitespace-nowrap flex-shrink-0">
-          ₹{parseFloat(dish.price).toFixed(2)}
-        </span>
+        {/* Row 2 (mobile) / right side (desktop): members badge + actions */}
+        <div className="flex items-center justify-between sm:justify-end gap-2 flex-shrink-0">
+          {dish.members && dish.members.length > 0 && (
+            <button
+              onClick={() => setShowMembers(true)}
+              className="text-xs bg-blue-50 text-blue-500 font-medium px-2.5 py-1 rounded-full whitespace-nowrap hover:bg-blue-100 transition flex-shrink-0"
+            >
+              {dish.members.length} member{dish.members.length > 1 ? 's' : ''}
+            </button>
+          )}
 
-        {/* Members badge */}
-        {dish.members && dish.members.length > 0 && (
-          <button
-            onClick={() => setShowMembers(true)}
-            className="text-xs bg-blue-50 text-blue-500 font-medium px-2.5 py-1 rounded-full whitespace-nowrap hover:bg-blue-100 transition flex-shrink-0"
-          >
-            {dish.members.length} member{dish.members.length > 1 ? 's' : ''}
-          </button>
-        )}
+          <div className="flex items-center gap-1.5 flex-shrink-0 ml-auto sm:ml-0">
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="text-xs font-medium text-slate-500 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:border-emerald-300 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all whitespace-nowrap"
+            >
+              + Member
+            </button>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1.5 flex-shrink-0">
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="text-xs font-medium text-slate-500 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:border-emerald-300 hover:text-emerald-600 hover:bg-emerald-50 active:scale-95 transition-all whitespace-nowrap"
-          >
-            + Member
-          </button>
-
-          <button
-            onClick={() => removeDish(dish)}
-            className="text-xs font-medium text-slate-400 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:border-red-200 hover:text-red-500 hover:bg-red-50 active:scale-95 transition-all"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </button>
+            <button
+              onClick={() => removeDish(dish)}
+              className="text-xs font-medium text-slate-400 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:border-red-200 hover:text-red-500 hover:bg-red-50 active:scale-95 transition-all flex-shrink-0"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 

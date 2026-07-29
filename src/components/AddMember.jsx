@@ -65,7 +65,7 @@ function AddMember({ memberList, dish, dishList, onClose, setDishList }) {
                 <span className="text-xs font-medium text-emerald-500 opacity-0 group-hover:opacity-100 transition">
                   Tap to add →
                 </span>
-              </button>
+              </button> 
             ))
           )}
         </div>

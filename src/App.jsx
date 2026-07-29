@@ -65,6 +65,14 @@ function App() {
     localStorage.setItem("extras", JSON.stringify(extraAmountList));
   }, [memberList, dishList, extraAmountList]);
 
+  const stats = [
+    { label: 'Dishes', value: dishList.length, icon: '🍴' },
+    { label: 'Total', value: `₹${totalAmount.toFixed(2)}`, icon: '💰', highlight: true },
+    { label: 'Per person', value: `₹${perPerson.toFixed(2)}`, icon: '👤' },
+    { label: 'Members', value: memberList.length, icon: '👥' },
+    { label: 'Extras', value: `₹${extraAmount.toFixed(2)}`, icon: '➕' },
+  ];
+
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
 
@@ -166,11 +174,31 @@ function App() {
           </div>
         </div>
 
+        {/* KPI / Summary bar — now at the top, compact on mobile */}
+        <div className="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex-shrink-0">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-3">
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className={`flex items-center gap-1.5 sm:gap-3 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 sm:py-3 ${stat.highlight ? 'bg-emerald-50 border border-emerald-100' : 'bg-slate-50 border border-slate-100'}`}
+              >
+                <span className="text-sm sm:text-lg leading-none flex-shrink-0">{stat.icon}</span>
+                <div className="min-w-0">
+                  <p className="text-[8px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-medium truncate">{stat.label}</p>
+                  <p className={`text-xs sm:text-base font-semibold truncate ${stat.highlight ? 'text-emerald-700' : 'text-slate-800'}`}>{stat.value}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto">
           <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-4">
-            <DishForm dishList={dishList} setDishList={setDishList} />
-            <DiscountForm discount={discount} setDiscount={setDiscount}/>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <DishForm dishList={dishList} setDishList={setDishList} />
+              <DiscountForm discount={discount} setDiscount={setDiscount} />
+            </div>
           </div>
           <div className="px-4 sm:px-6 lg:px-8 pb-4">
             <DishList
@@ -179,30 +207,6 @@ function App() {
               setDishList={setDishList}
               setMemberList={setMemberList}
             />
-          </div>
-        </div>
-
-        {/* Summary Bar */}
-        <div className="border-t border-slate-200 bg-white px-4 sm:px-6 lg:px-8 py-4 flex-shrink-0">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {[
-              { label: 'Dishes', value: dishList.length, icon: '🍴' },
-              { label: 'Total', value: `₹${totalAmount.toFixed(2)}`, icon: '💰', highlight: true },
-              { label: 'Per person', value: `₹${perPerson.toFixed(2)}`, icon: '👤' },
-              { label: 'Members', value: memberList.length, icon: '👥' },
-              { label: 'Extras', value: `₹${extraAmount.toFixed(2)}`, icon: '➕' },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className={`flex items-center gap-3 rounded-xl px-3 py-3 ${stat.highlight ? 'bg-emerald-50 border border-emerald-100' : 'bg-slate-50 border border-slate-100'}`}
-              >
-                <span className="text-lg leading-none">{stat.icon}</span>
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">{stat.label}</p>
-                  <p className={`text-base font-semibold truncate ${stat.highlight ? 'text-emerald-700' : 'text-slate-800'}`}>{stat.value}</p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
 
