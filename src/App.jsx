@@ -43,7 +43,10 @@ function App() {
         ? totalExtraAmount / memberList.length
         : 0;
 
-    return dishTotal + extraShare -  discount;
+    //Divide the discount amount correctly
+    const perPersonDiscount = discount/ memberList.length;
+
+    return dishTotal + extraShare -  perPersonDiscount;
   };
 
   const clearStorage = () => {
