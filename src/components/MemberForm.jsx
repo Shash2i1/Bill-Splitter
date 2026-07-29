@@ -25,7 +25,7 @@ function MemberForm({ memberList, setMemberList }) {
       {/* Trigger button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="w-full flex items-center justify-center gap-1.5 h-9 px-3 text-sm font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg hover:bg-emerald-100 active:scale-[0.98] transition-all"
+        className="addmemberbtn w-full flex items-center justify-center gap-1.5 h-9 px-3 text-sm font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg hover:bg-emerald-100 active:scale-[0.98] transition-all"
       >
         <span className="text-base leading-none">+</span>
         Add Member

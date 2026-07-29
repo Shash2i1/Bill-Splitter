@@ -49,7 +49,7 @@ function DishList({ dishList, memberList, setDishList, setMemberList }) {
 
   if (dishList.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-slate-300 gap-3">
+      <div className="dishlists flex flex-col items-center justify-center py-16 text-slate-300 gap-3">
         <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl">
           🍽️
         </div>
@@ -62,9 +62,9 @@ function DishList({ dishList, memberList, setDishList, setMemberList }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Header row: count + search + sort */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+    <div className="dishlists h-full flex flex-col gap-3">
+      {/* Fixed header row: count + search + sort — never scrolls */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 flex-shrink-0">
         <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest flex-shrink-0">
           Dishes ({visibleDishList.length}{visibleDishList.length !== dishList.length ? ` of ${dishList.length}` : ''})
         </p>
@@ -125,24 +125,26 @@ function DishList({ dishList, memberList, setDishList, setMemberList }) {
         </div>
       </div>
 
-      {/* No results for current search */}
-      {visibleDishList.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-10 text-slate-300 gap-2">
-          <span className="text-2xl">🔍</span>
-          <p className="text-xs text-slate-400">No dishes match "{searchTerm}"</p>
-        </div>
-      ) : (
-        visibleDishList.map((d) => (
-          <DishCard
-            key={String(d.id)}
-            dish={d}
-            dishList={dishList}
-            memberList={memberList}
-            setDishList={setDishList}
-            setMemberList={setMemberList}
-          />
-        ))
-      )}
+      {/* Scrollable list area — only this part scrolls */}
+      <div className="flex-1 overflow-y-auto flex flex-col gap-3 pr-1 -mr-1">
+        {visibleDishList.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-10 text-slate-300 gap-2">
+            <span className="text-2xl">🔍</span>
+            <p className="text-xs text-slate-400">No dishes match "{searchTerm}"</p>
+          </div>
+        ) : (
+          visibleDishList.map((d) => (
+            <DishCard
+              key={String(d.id)}
+              dish={d}
+              dishList={dishList}
+              memberList={memberList}
+              setDishList={setDishList}
+              setMemberList={setMemberList}
+            />
+          ))
+        )}
+      </div>
     </div>
   )
 }

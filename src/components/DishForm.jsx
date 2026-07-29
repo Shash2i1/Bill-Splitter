@@ -45,7 +45,7 @@ function DishForm({ dishList, setDishList }) {
       {/* Trigger card */}
       <button
         onClick={() => setIsOpen(true)}
-        className="w-full bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:border-emerald-200 hover:shadow-md active:scale-[0.99] transition-all flex items-center gap-2.5 sm:gap-3 text-left"
+        className="adddishbtn w-full bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:border-emerald-200 hover:shadow-md active:scale-[0.99] transition-all flex items-center gap-2.5 sm:gap-3 text-left"
       >
         <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white text-sm sm:text-lg flex-shrink-0">
           +

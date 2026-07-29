@@ -6,6 +6,7 @@ import DishList from './components/DishList'
 import ExtraAmountForm from './components/ExtraAmountForm'
 import ExtraAmountList from './components/ExtraAmountList'
 import DiscountForm from './components/DiscountForm'
+import { EVENTS, Joyride } from 'react-joyride'
 
 function App() {
   const [memberList, setMemberList] = useState(JSON.parse(localStorage.getItem("memberList")) || []);
@@ -13,6 +14,169 @@ function App() {
   const [extraAmountList, setExtraAmountList] = useState(JSON.parse(localStorage.getItem("extras")) || []);
   const [discount, setDiscount] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isCompletedTour, setIsCompletedTour] = useState(localStorage.getItem("tool-tour") || "pending");
+
+  // Small reusable wrapper so every step has the same look: icon badge + title + body
+  const TourStep = ({ icon, title, children }) => (
+    <div className="text-left">
+      <div className="flex items-center gap-2.5 mb-2">
+        <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-sm flex-shrink-0">
+          {icon}
+        </div>
+        <h3 className="text-sm font-semibold text-slate-800 m-0">{title}</h3>
+      </div>
+      <p className="text-[13px] leading-relaxed text-slate-500 m-0">{children}</p>
+    </div>
+  );
+
+  //tool tour steps
+  const steps = [
+    {
+      target: "body",
+      placement: "center",
+      content: (
+        <TourStep icon="🍽" title="Welcome to Bills Splitter!">
+          Let's take a quick tour of the application so you know exactly where everything is.
+        </TourStep>
+      ),
+      disableBeacon: true,
+    },
+    {
+      target: ".addmemberbtn",
+      content: (
+        <TourStep icon="👤" title="Add Members">
+          Click here to add everyone who's splitting the bill.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".memberslist",
+      content: (
+        <TourStep icon="👥" title="Members List">
+          Shows every member's name along with their exact share of the total amount.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".printbtn",
+      content: (
+        <TourStep icon="🖨️" title="Print / Save">
+          Click here to print or save a copy of the members list and their final bill.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".adddishbtn",
+      content: (
+        <TourStep icon="🍴" title="Add a Dish">
+          Add a dish by clicking this button, then tag which members shared it.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".dishlists",
+      content: (
+        <TourStep icon="📋" title="Dish List">
+          Shows all the dishes and items you've added so far.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".discountbtn",
+      content: (
+        <TourStep icon="🏷️" title="Apply a Discount">
+          Got a discount on your bill? Apply it here — it's split fairly across everyone.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".addextrabtn",
+      content: (
+        <TourStep icon="➕" title="Extra Charges">
+          Add common costs like GST, SGST, or service charge here — split equally among all members.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".stats",
+      content: (
+        <TourStep icon="📊" title="Quick Stats">
+          A snapshot of your bill — total dishes, total amount, per-person share, members, and extras.
+        </TourStep>
+      ),
+    },
+    {
+      target: ".clearbtn",
+      content: (
+        <TourStep icon="🗑️" title="Clear All Data">
+          Clears all saved members, dishes, and extras to start fresh.
+        </TourStep>
+      ),
+    }
+  ];
+
+  // Visual theme for the tour — matches the app's emerald/slate palette
+  const joyrideStyles = {
+    options: {
+      zIndex: 10000,
+      primaryColor: '#10b981',       // emerald-500
+      textColor: '#334155',          // slate-700
+      backgroundColor: '#ffffff',
+      arrowColor: '#ffffff',
+      overlayColor: 'rgba(15, 23, 42, 0.55)', // slate-900 overlay
+    },
+    tooltip: {
+      borderRadius: 16,
+      padding: 20,
+    },
+    tooltipContainer: {
+      textAlign: 'left',
+    },
+    tooltipContent: {
+      padding: '4px 0 0 0',
+    },
+    buttonNext: {
+      backgroundColor: '#10b981',
+      borderRadius: 8,
+      padding: '8px 16px',
+      fontSize: 13,
+      fontWeight: 600,
+      boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+    },
+    buttonBack: {
+      color: '#64748b',
+      fontSize: 13,
+      fontWeight: 500,
+      marginRight: 8,
+    },
+    buttonSkip: {
+      color: '#94a3b8',
+      fontSize: 12,
+      fontWeight: 500,
+    },
+    buttonClose: {
+      color: '#94a3b8',
+    },
+    spotlight: {
+      borderRadius: 12,
+    },
+    beaconInner: {
+      backgroundColor: '#10b981',
+    },
+    beaconOuter: {
+      backgroundColor: 'rgba(16, 185, 129, 0.3)',
+      border: '2px solid #10b981',
+    },
+  };
+
+  // Friendlier button labels for the tour
+  const joyrideLocale = {
+    back: 'Back',
+    close: 'Close',
+    last: "Let's go!",
+    next: 'Next',
+    skip: 'Skip tour',
+  };
 
   const calculateMemberAmount = (memberId) => {
 
@@ -44,10 +208,27 @@ function App() {
         : 0;
 
     //Divide the discount amount correctly
-    const perPersonDiscount = discount/ memberList.length;
+    const perPersonDiscount = discount / memberList.length;
 
-    return dishTotal + extraShare -  perPersonDiscount;
+    return dishTotal + extraShare - perPersonDiscount;
   };
+
+  
+  //method to handle onEvent of tool tour
+  const handleToolTour = (event) =>{
+
+    //don't show the tool tour after first visit
+    if(event.type === EVENTS.TOUR_END) setIsCompletedTour("completed");
+
+    const currentStep = event.index;
+
+    if([1, 2, 3, 7, 9].includes(currentStep)){
+      setSidebarOpen(true);
+    }else{
+      setSidebarOpen(false);
+    }
+
+  }
 
   const clearStorage = () => {
     localStorage.setItem("memberList", JSON.stringify([]));
@@ -66,7 +247,8 @@ function App() {
     localStorage.setItem("memberList", JSON.stringify(memberList));
     localStorage.setItem("dishList", JSON.stringify(dishList));
     localStorage.setItem("extras", JSON.stringify(extraAmountList));
-  }, [memberList, dishList, extraAmountList]);
+    localStorage.setItem("tool-tour", isCompletedTour);
+  }, [memberList, dishList, extraAmountList, isCompletedTour]);
 
   const stats = [
     { label: 'Dishes', value: dishList.length, icon: '🍴' },
@@ -78,6 +260,19 @@ function App() {
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
+
+      {/**Tool tour wrapper */}
+      <Joyride
+        steps={steps}
+        run = {isCompletedTour === "pending"}
+        continuous
+        showProgress
+        showSkipButton
+        disableScrolling
+        styles={joyrideStyles}
+        locale={joyrideLocale}
+        onEvent={handleToolTour}
+      />
 
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -110,7 +305,7 @@ function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={clearStorage}
-              className="text-[11px] text-slate-500 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-all"
+              className="clearbtn text-[11px] text-slate-500 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-all"
             >
               Clear all
             </button>
@@ -178,7 +373,7 @@ function App() {
         </div>
 
         {/* KPI / Summary bar — now at the top, compact on mobile */}
-        <div className="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex-shrink-0">
+        <div className="stats bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex-shrink-0">
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-3">
             {stats.map((stat) => (
               <div
@@ -195,22 +390,22 @@ function App() {
           </div>
         </div>
 
-        {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-4">
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <DishForm dishList={dishList} setDishList={setDishList} />
-              <DiscountForm discount={discount} setDiscount={setDiscount} />
-            </div>
+        {/* Fixed row: Add Dish + Bill Settings — never scrolls */}
+        <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-4 flex-shrink-0">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <DishForm dishList={dishList} setDishList={setDishList} />
+            <DiscountForm discount={discount} setDiscount={setDiscount} />
           </div>
-          <div className="px-4 sm:px-6 lg:px-8 pb-4">
-            <DishList
-              dishList={dishList}
-              memberList={memberList}
-              setDishList={setDishList}
-              setMemberList={setMemberList}
-            />
-          </div>
+        </div>
+
+        {/* Only the dish cards inside DishList scroll; its header (count/search/sort) stays fixed */}
+        <div className="flex-1 overflow-hidden px-4 sm:px-6 lg:px-8 pb-4">
+          <DishList
+            dishList={dishList}
+            memberList={memberList}
+            setDishList={setDishList}
+            setMemberList={setMemberList}
+          />
         </div>
 
       </main>

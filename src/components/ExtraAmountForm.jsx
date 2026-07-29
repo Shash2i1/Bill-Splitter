@@ -18,7 +18,7 @@ function ExtraAmountForm({ extraAmountList, setExtraAmountList }) {
   }
 
   return (
-    <div>
+    <div className='addextrabtn'>
       <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2.5">
         Extras &amp; Charges
       </p>

@@ -27,7 +27,7 @@ function MemberList({ calculateMemberAmount, memberList, setMemberList, dishList
 
   if (memberList.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center text-slate-300 gap-2 py-10">
+      <div className="memberslist flex flex-col items-center justify-center text-slate-300 gap-2 py-10">
         <span className="text-3xl">👥</span>
         <p className="text-xs">No members yet</p>
       </div>
@@ -36,12 +36,12 @@ function MemberList({ calculateMemberAmount, memberList, setMemberList, dishList
 
   return (
     <div>
-      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2.5">
+      <p className="memberslist text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2.5">
         Members ({memberList.length})
       </p>
       <button
         onClick={handlePrint}
-        className="px-3 py-2 bg-black text-white rounded-lg text-sm"
+        className="printbtn px-3 py-2 bg-black text-white rounded-lg text-sm"
       >
         Print PDF
       </button>
