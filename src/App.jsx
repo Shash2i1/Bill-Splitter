@@ -35,6 +35,17 @@ function App() {
       target: "body",
       placement: "center",
       content: (
+        <TourStep icon="🍽" title="Why this application is built?">
+          <p>Picture this: dinner's over and someone says, <b>"Let's split it equally!"</b> 😅</p>
+          <p>Different orders, shared items, GST, and payment discounts make it unfair. <b>Bills Splitter</b> does the math instantly, so you can enjoy dinner—not calculators.</p>
+        </TourStep>
+      ),
+      disableBeacon: true,
+    },
+    {
+      target: "body",
+      placement: "center",
+      content: (
         <TourStep icon="🍽" title="Welcome to Bills Splitter!">
           Let's take a quick tour of the application so you know exactly where everything is.
         </TourStep>
@@ -213,18 +224,18 @@ function App() {
     return dishTotal + extraShare - perPersonDiscount;
   };
 
-  
+
   //method to handle onEvent of tool tour
-  const handleToolTour = (event) =>{
+  const handleToolTour = (event) => {
 
     //don't show the tool tour after first visit
-    if(event.type === EVENTS.TOUR_END) setIsCompletedTour("completed");
+    if (event.type === EVENTS.TOUR_END) setIsCompletedTour("completed");
 
     const currentStep = event.index;
 
-    if([1, 2, 3, 7, 9].includes(currentStep)){
+    if ([1, 2, 3, 7, 9].includes(currentStep)) {
       setSidebarOpen(true);
-    }else{
+    } else {
       setSidebarOpen(false);
     }
 
@@ -264,7 +275,7 @@ function App() {
       {/**Tool tour wrapper */}
       <Joyride
         steps={steps}
-        run = {isCompletedTour === "pending"}
+        run={isCompletedTour === "pending"}
         continuous
         showProgress
         showSkipButton
