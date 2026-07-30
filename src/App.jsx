@@ -233,7 +233,7 @@ function App() {
 
     const currentStep = event.index;
 
-    if ([1, 2, 3, 7, 9].includes(currentStep)) {
+    if ([2, 3, 4, 8, 10].includes(currentStep)) {
       setSidebarOpen(true);
     } else {
       setSidebarOpen(false);
